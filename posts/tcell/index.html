@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Following T cells as they mature in rheumatoid arthritis</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="The question and method behind my B.Tech thesis at IBAB, Bangalore.">
+<meta property="og:title" content="Following T cells as they mature in rheumatoid arthritis">
+<meta property="og:description" content="The question and method behind my B.Tech thesis at IBAB, Bangalore.">
+<meta name="theme-color" content="#06303a">
+<link href="https://fonts.googleapis.com/css2?family=Handjet:ELSH,wght@2,400..700&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<link href="../../assets/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+<header><a class="name" href="../../index.html">Dhwani Pathak</a><nav><a href="../../index.html">Work</a><a href="../../about.html">About</a></nav></header>
+<main>
+<article>
+<h1>Following T cells as they mature in rheumatoid arthritis</h1>
+<p class="lead">In rheumatoid arthritis the immune system attacks the joints, and T cells help lead the attack. My B.Tech thesis at IBAB looked at how those cells are programmed, one stage of their life at a time.</p>
+<div class="links"><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE118829">Dataset on GEO</a></div>
+<h2>The question</h2>
+<p>A T cell begins naive, meaning it hasn’t met its target. Once it has, it can become a memory cell, and then a different kind of memory cell. Each step switches thousands of genes, but a small set of proteins called transcription factors does the switching.</p>
+<p>Comparing all T cells from patients with all T cells from healthy people blurs those steps together. I wanted to know which transcription factors change at each stage, separately for CD4 and CD8 cells.</p>
+<h2>A change of disease</h2>
+<p>I didn’t start with arthritis. I started with multiple sclerosis, and spent time there before accepting that the public data was too limited and that the two datasets I had disagreed with each other.</p>
+<p>The arthritis dataset was a better fit for the question. It covers blood from people who hadn’t yet been treated, alongside healthy controls, with the T cells physically sorted by stage before sequencing. That means a difference between groups isn’t simply a drug effect or a shift in the mix of cells.</p>
+<h2>Checking one method with another</h2>
+<p>Any single method will happily hand you a list of transcription factors. I treated that list as a claim to test.</p>
+<figure><h3>How a candidate gets tested</h3><ol class="steps">
+<li><b>Does its programme change at this stage?</b>Compare patients with controls within each T cell stage, and link the genes that change to their likely regulators.</li>
+<li><b>Could it bind those genes?</b>Scan the 2,000 bases upstream of each target for the factor’s known binding motif, using FIMO with JASPAR 2022.</li>
+<li><b>Does it keep the right company?</b>Place the candidates in the STRING protein network and see which ones connect.</li></ol>
+<figcaption>A motif match shows that binding is possible. It doesn’t show that it happens in the cell.</figcaption></figure>
+<h2>What I took from it</h2>
+<p>Choosing the dataset mattered more than choosing the method. Sorted cells and untreated patients removed two explanations that no amount of statistics could have removed later.</p>
+<p>The methods also didn’t always agree, and a factor that ranks high in one and barely registers in another is worth more attention. The results are in my thesis. If you work on T cell regulation and would like to talk about them, <a href="https://www.linkedin.com/in/dhwani-pathak-939160350">get in touch</a>.</p>
+</article>
+</main>
+<footer><a href="https://github.com/dhwani-computationalbio">GitHub</a><a href="https://www.linkedin.com/in/dhwani-pathak-939160350">LinkedIn</a><a href="https://www.kaggle.com/twansss">Kaggle</a></footer>
+</div>
+</body>
+</html>
