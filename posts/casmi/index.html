@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My first Kaggle competition, and the shake-up that taught me validation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What I tried in Enveda CASMI 2026, what the leaderboard showed, and what the private results taught me.">
+<meta property="og:title" content="My first Kaggle competition, and the shake-up that taught me validation">
+<meta property="og:description" content="What I tried in Enveda CASMI 2026, what the leaderboard showed, and what the private results taught me.">
+<meta name="theme-color" content="#06303a">
+<link href="https://fonts.googleapis.com/css2?family=Handjet:ELSH,wght@2,400..700&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<link href="../../assets/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+<header><a class="name" href="../../index.html">Dhwani Pathak</a><nav><a href="../../index.html">Work</a><a href="../../about.html">About</a></nav></header>
+<main>
+<article>
+<h1>My first Kaggle competition, and the shake-up that taught me validation</h1>
+<p class="lead">Enveda’s CASMI 2026 competition asked a hard question: given the mass spectrum of an unknown molecule, what is it? I came in as a biotech graduate who had barely written Python. Here is what I tried, what the leaderboard told me, and what it didn’t.</p>
+<div class="links"><a href="https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra">Competition</a><a href="https://drhb.github.io/blog/posts/casmi-2026/">An 8th-place write-up worth reading</a></div>
+<div class="sum"><h2>In short</h2><ul>
+<li>I finished 1,114th of 7,276 teams, with 0.371 on the hidden private test set.</li>
+<li>My best public score, 0.532, came from forking a public notebook, not from my own ideas.</li>
+<li>Four ideas of my own each scored below the notebooks they were built on.</li>
+<li>The biggest lesson: judge changes on your own leak-free validation, not on a public leaderboard of about 127 molecules.</li></ul></div>
+<h2>The task</h2>
+<p>A tandem mass spectrometer weighs a molecule, smashes it, and weighs the fragments. For each unknown spectrum you return 25 guesses at the molecule, best first. A right first guess scores 1, a right second guess 0.5, and so on. Many answers aren’t in any public catalogue, so some have to be generated from scratch.</p>
+<p>Kaggle scored about 30% of the test molecules on a public leaderboard during the competition. The final ranking used the hidden 70%.</p>
+<h2>Starting from scratch</h2>
+<p>My first pipeline matched each spectrum against a library of known spectra, gathered candidate molecules, and reranked them with a learning-to-rank model (LambdaMART).</p>
+<p>On my validation set it scored 0.918. That looked wonderful and was wrong: the test molecules’ own spectra were still in the library I searched, so the model was finding the answer, not working it out. Catching that leak was the most useful thing I learned in the first week.</p>
+<h2>What I tried, and what each scored</h2>
+<p>From there I worked on top of public notebooks, which were far stronger than mine, and tested my own ideas as additions.</p>
+<figure><h3>Public leaderboard score, in the order I tried things</h3>
+<div class="key"><span style="--c:var(--coral)">My own idea</span><span style="--c:var(--mist)">Public notebook, forked or tuned</span></div>
+<div class="row"><span>Public notebook, first fork</span><span><i class="b" style="width:31%"></i></span><span>0.481</span></div>
+<div class="row"><span>My idea: fill empty list slots</span><span><i class="" style="width:38%"></i></span><span>0.488</span></div>
+<div class="row"><span>Public notebook, tuned</span><span><i class="b" style="width:59%"></i></span><span>0.509</span></div>
+<div class="row"><span>My idea: analog-edit generator</span><span><i class="" style="width:58%"></i></span><span>0.508</span></div>
+<div class="row"><span>My idea: average several seeds</span><span><i class="" style="width:52%"></i></span><span>0.502</span></div>
+<div class="row"><span>My idea: organism prior</span><span><i class="" style="width:68%"></i></span><span>0.518</span></div>
+<div class="row"><span>Public notebook (e160)</span><span><i class="b" style="width:76%"></i></span><span>0.526</span></div>
+<div class="row"><span>Public notebook (twelve-model fusion)</span><span><i class="b" style="width:82%"></i></span><span>0.532</span></div>
+<figcaption>Bars run from 0.45 to 0.55. Each of my ideas was added on top of a public notebook. One molecule moves the public score by about 0.008, so differences below that are mostly noise.</figcaption></figure>
+<p><b>Filling empty slots.</b> Some molecules got fewer than 25 guesses. Adding candidates only at the bottom of the list can’t hurt the score, and it gave a small gain.</p>
+<p><b>An analog-edit generator.</b> For molecules with no confident library match, I took the closest known molecule and applied the chemical edit that the mass difference pointed to, from a list of 42: adding an oxygen, a methyl group, a sugar and so on. It looked good on my validation set and scored 0.508 and 0.505 on the board.</p>
+<p><b>An organism prior.</b> Natural products from related organisms tend to share chemistry, so I boosted candidates from the same genus using the LOTUS natural-products database. It scored 0.518.</p>
+<p><b>Averaging seeds.</b> Running the same model several times and averaging scored 0.502, below the single run.</p>
+<h2>The shake-up</h2>
+<figure><h3>Public score against private score</h3><div class="big2">
+<div><p>Public leaderboard</p><strong>0.532</strong><p>tied with about 1,270 teams</p></div>
+<div><p>Private leaderboard</p><strong style="color:var(--coral)">0.371</strong><p>1,114th of 7,276</p></div></div>
+<figcaption>1,229 teams submitted the same public notebook. Their median private score was 0.370.</figcaption></figure>
+<p>Most of the field converged on one public notebook and landed in the same place. The winner was 2,379th on the public board and 1st on the private one. With about 127 public molecules, a single molecule is worth 0.008, so the public board mostly rewarded luck on that slice.</p>
+<p>My own validation also misled me twice: the analog-edit generator and a calibration run both looked better offline than they were, because the validation set still leaked information about the answers.</p>
+<h2>What the top teams did differently</h2>
+<p>Reading the published winning solutions afterwards, the common thread was validation. They built their own held-out sets, split by molecular family so similar molecules couldn’t sit on both sides, and trusted those over the public board.</p>
+<p>The 8th-place solution also didn’t just match spectra. It predicted the spectrum each candidate molecule would produce and compared the shortlist side by side, which helped most with molecules that share a formula.</p>
+<h2>What I’d do next time</h2>
+<p>Build a leak-checked validation set on day one, split by molecular family. Judge every change there first. Keep one final submission that never saw the public leaderboard. And write my own baseline end to end before forking anyone else’s, so I understand each part I change.</p>
+<p>I’m applying this now in the Novartis breast cancer progression competition.</p>
+</article>
+</main>
+<footer><a href="https://github.com/dhwani-computationalbio">GitHub</a><a href="https://www.linkedin.com/in/dhwani-pathak-939160350">LinkedIn</a><a href="https://www.kaggle.com/twansss">Kaggle</a><a href="https://twans1.substack.com">Substack</a></footer>
+</div>
+</body>
+</html>
