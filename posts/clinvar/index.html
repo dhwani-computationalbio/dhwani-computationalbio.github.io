@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What a variant classifier really learns</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Two models, 174,076 ClinVar variants, and a 12-row lookup table that nearly keeps up.">
+<meta property="og:title" content="What a variant classifier really learns">
+<meta property="og:description" content="Two models, 174,076 ClinVar variants, and a 12-row lookup table that nearly keeps up.">
+<meta name="theme-color" content="#06303a">
+<link href="https://fonts.googleapis.com/css2?family=Handjet:ELSH,wght@2,400..700&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<link href="../../assets/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+<header><a class="name" href="../../index.html">Dhwani Pathak</a><nav><a href="../../index.html">Work</a><a href="../../about.html">About</a></nav></header>
+<main>
+<article>
+<h1>What a variant classifier really learns</h1>
+<p class="lead">Everyone’s genome differs from the reference in millions of places. Most differences do nothing. A few cause disease. I wanted to see how well a simple model could tell them apart using only the notes a clinical database already keeps.</p>
+<div class="links"><a href="https://github.com/dhwani-computationalbio/clinvar-variant-classifier">Code on GitHub</a><a href="https://github.com/dhwani-computationalbio/clinvar-variant-classifier/blob/main/notebooks/01_explore_and_train.ipynb">Notebook</a></div>
+<div class="sum"><h2>In short</h2><ul>
+<li>Logistic regression and a random forest both reach about 91% accuracy.</li>
+<li>Knowing only what a variant does to the protein already gets you to 87.5%.</li>
+<li>The two models score the same but make opposite mistakes, and in a clinic that matters more than the score.</li>
+<li>The strongest single feature is partly a leak: it describes how sure the curators already were.</li></ul></div>
+<h2>The data</h2>
+<p>ClinVar is a public archive where labs submit variants and say whether they think each one causes disease. I used an April 2018 snapshot with 354,471 variants. I kept the ones with a clear call, pathogenic or benign, and set aside everything marked uncertain or conflicting. That left 174,076 variants, of which 42% are pathogenic.</p>
+<p>The features are deliberately plain: chromosome, variant type, molecular consequence, size of the insertion or deletion, number of linked diseases, review status, and whether the variant has a dbSNP ID. There is no conservation score and no population frequency.</p>
+<h2>One column does most of the work</h2>
+<p>Molecular consequence says what the change does to the gene’s product. A nonsense variant cuts the protein short. A synonymous one leaves the protein’s sequence as it was. Pick a type to see how 100 typical variants of that kind were classified.</p>
+<figure class="wide" id="cons"><h3>Share of variants called pathogenic</h3>
+<div class="split"><div>
+<button class="row" data-p="0.993343" data-n="13370" aria-pressed="false"><span>Nonsense</span><span><i style="width:99.3%"></i></span><span>99.3%</span></button>
+<button class="row" data-p="0.992871" data-n="20621" aria-pressed="false"><span>Frameshift</span><span><i style="width:99.3%"></i></span><span>99.3%</span></button>
+<button class="row" data-p="0.987037" data-n="3780" aria-pressed="false"><span>Splice donor</span><span><i style="width:98.7%"></i></span><span>98.7%</span></button>
+<button class="row" data-p="0.980076" data-n="2911" aria-pressed="false"><span>Splice acceptor</span><span><i style="width:98.0%"></i></span><span>98.0%</span></button>
+<button class="row" data-p="0.620195" data-n="45218" aria-pressed="true"><span>Missense</span><span><i style="width:62.0%"></i></span><span>62.0%</span></button>
+<button class="row" data-p="0.523539" data-n="4397" aria-pressed="false"><span>Not recorded</span><span><i style="width:52.4%"></i></span><span>52.4%</span></button>
+<button class="row" data-p="0.147632" data-n="359" aria-pressed="false"><span>2 kb upstream</span><span><i style="width:14.8%"></i></span><span>14.8%</span></button>
+<button class="row" data-p="0.059761" data-n="26556" aria-pressed="false"><span>Intron</span><span><i style="width:6.0%"></i></span><span>6.0%</span></button>
+<button class="row" data-p="0.034722" data-n="144" aria-pressed="false"><span>500 bp downstream</span><span><i style="width:3.5%"></i></span><span>3.5%</span></button>
+<button class="row" data-p="0.029677" data-n="3437" aria-pressed="false"><span>5′ UTR</span><span><i style="width:3.0%"></i></span><span>3.0%</span></button>
+<button class="row" data-p="0.007047" data-n="39165" aria-pressed="false"><span>Synonymous</span><span><i style="width:0.7%"></i></span><span>0.7%</span></button>
+<button class="row" data-p="0.002975" data-n="14118" aria-pressed="false"><span>3′ UTR</span><span><i style="width:0.3%"></i></span><span>0.3%</span></button>
+</div><div><div class="dots" aria-hidden="true"></div><p class="say" aria-live="polite"></p></div></div>
+<figcaption>All 174,076 labelled variants, grouped by primary consequence. Coral dots are pathogenic.</figcaption></figure>
+<p>At both ends there is almost nothing left to learn. If you guess “pathogenic” for every type above 50% and “benign” for the rest, you’re right 87.5% of the time. That’s a table with 12 rows and no machine learning.</p>
+<p>So the fair way to describe my models is that they add about four points to a lookup table. The hard part of the problem is missense, where one amino acid is swapped for another. It’s the largest group, with 45,218 variants, and it splits 62 to 38.</p>
+<h2>Same score, opposite mistakes</h2>
+<p>I held out 20% of the data, 34,816 variants, and tested both models on it. Accuracy can’t separate them. The errors can.</p>
+<figure><h3>Mistakes on the 34,816 test variants</h3><div class="big2">
+<div><p><b>Logistic regression</b>, 91.2% accurate</p><strong style="color:var(--coral)">1,258</strong><p>harmful variants called harmless</p><strong>1,813</strong><p>harmless variants called harmful</p></div>
+<div><p><b>Random forest</b>, 91.4% accurate</p><strong style="color:var(--coral)">2,419</strong><p>harmful variants called harmless</p><strong>561</strong><p>harmless variants called harmful</p></div></div>
+<figcaption>Calculated from each model’s recall in results/metrics.json.</figcaption></figure>
+<p>The random forest wins on accuracy by 0.2 points and misses nearly twice as many harmful variants. For a first screen, where a person reviews what gets flagged, I’d choose the logistic regression.</p>
+<h2>Well-studied isn’t the same as dangerous</h2>
+<p>It’s tempting to assume that the genes with the most variants are the ones where variants do the most damage. They aren’t. Of the top 20 genes by count and the top 20 by share pathogenic, only LDLR is on both lists.</p>
+<figure class="wide" id="genes"><h3>325 genes: how many variants, and how many are harmful</h3>
+<div class="find"><label for="gene">Find a gene</label><input id="gene" list="gl" placeholder="CFTR" autocomplete="off"><datalist id="gl"></datalist><span aria-live="polite"></span></div>
+<svg role="img" aria-label="Scatter plot of 325 genes by number of labelled variants and percent pathogenic"></svg>
+<figcaption>Genes with at least 100 labelled variants. Hover over or tap a dot to name it.</figcaption></figure>
+<p>My reading is that this comes from who gets tested. BRCA1 and BRCA2 sit on standard cancer panels, so they’re sequenced constantly and collect many harmless variants along the way. A gene like AGXT is mostly sequenced when a doctor already suspects the disease it causes, so what turns up is usually the culprit.</p>
+<h2>Where the labs disagree</h2>
+<p>I had left out about 16,461 variants because labs had submitted conflicting calls. Looking at them separately, the disagreement has a clear shape.</p>
+<figure><h3>What kind of variants get argued over</h3>
+<div class="key"><span style="--c:var(--coral)">Conflicting calls</span><span style="--c:var(--mist)">Clear calls</span></div>
+<div class="row two"><span>Missense</span><span><i style="width:95.8%"></i><i class="b" style="width:47.1%"></i></span><span>52.7%<br>25.9%</span></div>
+<div class="row two"><span>Synonymous</span><span><i style="width:46.2%"></i><i class="b" style="width:41.1%"></i></span><span>25.4%<br>22.6%</span></div>
+<div class="row two"><span>Intron</span><span><i style="width:27.5%"></i><i class="b" style="width:27.8%"></i></span><span>15.1%<br>15.3%</span></div>
+<div class="row two"><span>3′ UTR</span><span><i style="width:1.8%"></i><i class="b" style="width:14.7%"></i></span><span>1.0%<br>8.1%</span></div>
+<div class="row two"><span>Nonsense</span><span><i style="width:1.3%"></i><i class="b" style="width:14.0%"></i></span><span>0.7%<br>7.7%</span></div>
+<div class="row two"><span>Frameshift</span><span><i style="width:1.3%"></i><i class="b" style="width:21.6%"></i></span><span>0.7%<br>11.9%</span></div>
+<figcaption>Share of each group made up by each consequence type. Smaller categories are left out.</figcaption></figure>
+<p>Missense variants are twice as common among the disputed calls. Frameshift and nonsense variants nearly vanish. Experts disagree in the same place the lookup table runs out.</p>
+<h2>What I wouldn’t claim</h2>
+<p><b>The model peeks at the answer.</b> Review status was the random forest’s most important feature. It records how confident ClinVar’s reviewers were, which nobody would have for a new variant. A real tool can’t use it.</p>
+<p><b>It isn’t for clinical use.</b> It knows nothing about how common a variant is or how conserved its position is, and those are the first things a geneticist would ask.</p>
+<p><b>It skips the hard cases.</b> Uncertain and conflicting variants were dropped, so 91% describes the easier half of the archive.</p>
+<h2>What comes next</h2>
+<p>I’ll remove review status, add gnomAD allele frequency and a conservation score, and report results on missense variants alone. If the model can’t beat the lookup table there, it hasn’t learned much biology.</p>
+</article>
+</main>
+<footer><a href="https://github.com/dhwani-computationalbio">GitHub</a><a href="https://www.linkedin.com/in/dhwani-pathak-939160350">LinkedIn</a><a href="https://www.kaggle.com/twansss">Kaggle</a></footer>
+</div>
+<script src="data.js"></script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+// 100-dot panel
+const box = $('#cons'), dots = $('.dots', box); dots.innerHTML = '<b></b>'.repeat(100);
+const pick = b => {
+  box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const p = +b.dataset.p, n = Math.round(p * 100);
+  [...dots.children].forEach((d, i) => d.className = i < n ? 'p' : '');
+  $('.say', box).textContent = `${b.firstElementChild.textContent}: ${n < 1 ? 'fewer than 1' : n} in 100 are pathogenic, from ${(+b.dataset.n).toLocaleString('en')} variants.`;
+};
+box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b); });
+pick($('[aria-pressed=true]', box));
+// gene scatter
+const fig = $('#genes'), svg = $('svg', fig), input = $('#gene'), out = $('.find span', fig);
+const named = { BRCA2: 1, BRCA1: 1, TTN: 1, LDLR: 1, POLE: 1, AGXT: 1, CFTR: 1 }; let sel = null, pts = [];
+$('#gl').innerHTML = GENES.map(g => `<option value="${g[0]}">`).join('');
+const draw = () => {
+  const W = svg.clientWidth, H = Math.max(320, Math.min(440, W * .55)), l = 46, r = 20, t = 14, b = 46;
+  const X = n => l + (Math.log10(n) - 2) / (Math.log10(6000) - 2) * (W - l - r), Y = p => t + (1 - p / 100) * (H - t - b);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px';
+  let s = '';
+  for (const p of [0, 25, 50, 75, 100]) s += `<line class="gl" x1="${l}" x2="${W - r}" y1="${Y(p)}" y2="${Y(p)}"/><text class="ax" x="${l - 8}" y="${Y(p) + 5}" text-anchor="end">${p}%</text>`;
+  for (const n of [100, 300, 1000, 3000]) s += `<text class="ax" x="${X(n)}" y="${H - b + 22}" text-anchor="middle">${n.toLocaleString('en')}</text>`;
+  s += `<text class="ax" x="${W - r}" y="${H - 4}" text-anchor="end">Labelled variants (log scale)</text>`;
+  pts = GENES.map(g => [g, X(g[2]), Y(g[1])]);
+  for (const [g, x, y] of pts) s += `<circle cx="${x}" cy="${y}" r="${g === sel ? 8 : 4.5}" fill="${g === sel || named[g[0]] ? '#ff8468' : '#a9cdc9'}" fill-opacity="${g === sel || named[g[0]] ? 1 : .5}"/>`;
+  for (const [g, x, y] of pts) if (g === sel || named[g[0]]) { const e = x > W - 70 || g[0] === 'BRCA1'; s += `<text x="${x + (e ? -11 : 11)}" y="${y + 5 + (g[0] === 'BRCA2' ? 20 : 0)}" text-anchor="${e ? 'end' : 'start'}" style="font-weight:600;paint-order:stroke;stroke:#04232b;stroke-width:4px">${g[0]}</text>`; }
+  svg.innerHTML = s;
+  out.textContent = sel ? `${sel[0]}: ${sel[1]}% pathogenic across ${sel[2].toLocaleString('en')} variants` : '';
+};
+const near = e => { const q = svg.getBoundingClientRect(), x = e.clientX - q.left, y = e.clientY - q.top; let m = 400, h = null; for (const [g, a, c] of pts) { const d = (a - x) ** 2 + (c - y) ** 2; if (d < m) { m = d; h = g; } } if (h && h !== sel) { sel = h; draw(); } };
+svg.addEventListener('pointermove', near); svg.addEventListener('pointerdown', near);
+input.addEventListener('input', () => { const v = input.value.trim().toUpperCase(), g = GENES.find(g => g[0] === v); if (g) { sel = g; draw(); } else if (v) out.textContent = v.length > 2 ? 'Not among the 325 genes shown' : ''; });
+const ro = new ResizeObserver(draw); ro.observe(fig);
+}
+</script>
+</body>
+</html>
