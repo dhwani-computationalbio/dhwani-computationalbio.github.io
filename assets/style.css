@@ -27,8 +27,8 @@ footer a{padding:8px 0}
 .card.big{grid-column:1/-1;justify-content:center;min-height:540px;padding:48px}
 .card.big>div{width:min(44%,500px)}
 .card.big h1,.card.big h2{font-size:clamp(42px,5.4vw,68px)}
-.lilac{background:var(--lilac);color:var(--ink)}.coral{background:var(--coral);color:var(--ink)}
-@media(max-width:800px){.cards{grid-template-columns:minmax(0,1fr)}.card,.card.big{min-height:500px;padding:22px;justify-content:flex-end}.card.big>div{width:auto}.card.big h2{font-size:42px}}
+.lilac{background:var(--lilac);color:var(--ink)}.foam{background:var(--foam);color:var(--ink)}.card.big.short{min-height:420px}.coral{background:var(--coral);color:var(--ink)}
+@media(max-width:800px){.cards{grid-template-columns:minmax(0,1fr)}.card,.card.big{min-height:500px;padding:22px;justify-content:flex-end}.card.big>div{width:auto}.card.big h2{font-size:42px}.card.big.short{min-height:560px}}
 /* articles */
 article{max-width:760px;margin:36px auto 0}
 article h1{font-size:clamp(44px,7vw,68px)}

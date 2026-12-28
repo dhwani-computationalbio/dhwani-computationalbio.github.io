@@ -39,6 +39,20 @@ const scenes = {
     }
     return 0;
   }},
+  // A mass spectrum: peaks rise from a baseline, one marked in coral.
+  spectrum: { step: 7, colors: ['#06303a', '#ff8468'], f(x, y, t, w, h) {
+    const wide = w > 760, x0 = wide ? w * .52 : w * .08, x1 = wide ? w * .95 : w * .92, base = wide ? h * .78 : h * .3, top = wide ? h * .16 : h * .08;
+    if (x < x0 || x > x1 || y > base + 4) return 0;
+    if (y > base - 3) { C = 0; return .45; }
+    const P = [[.06,.22],[.13,.4],[.21,.18],[.29,.62],[.37,.3],[.46,.95],[.55,.5],[.63,.26],[.72,.74],[.8,.35],[.88,.2],[.95,.48]];
+    const u = (x - x0) / (x1 - x0);
+    for (let i = 0; i < P.length; i++) {
+      const [p, a] = P[i]; if (Math.abs(u - p) * (x1 - x0) > 4.5) continue;
+      const hh = a * (.82 + .18 * Math.sin(t * .9 + i * 1.7)) * (base - top);
+      if (y > base - hh) { C = i === 5 ? 1 : 0; return .9; }
+    }
+    return 0;
+  }},
   // A two-part capsule, slowly rocking.
   capsule: { step: 7, colors: ['#062028', '#fff1ea'], f(x, y, t, w, h) {
     const s = Math.min(w, 480) / 480, a = -.55 + Math.sin(t * .5) * .22, dx = x - w / 2, dy = y - h * .3;
