@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dhwani Pathak</title>
+<meta name="claude:search" content="A personal portfolio site with large project cards and moving dot-pattern artwork of a DNA helix, T cells and a capsule. Visitors open cards to read illustrated write-ups with interactive charts. Also: developer portfolio, project blog, GitHub Pages site.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Computational biology projects by Dhwani Pathak: variant classification, T cell transcriptomics and data analysis.">
+<meta property="og:title" content="Dhwani Pathak">
+<meta property="og:description" content="Computational biology projects by Dhwani Pathak: variant classification, T cell transcriptomics and data analysis.">
+<meta name="theme-color" content="#06303a">
+<link href="https://fonts.googleapis.com/css2?family=Handjet:ELSH,wght@2,400..700&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<link href="assets/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+<header><a class="name" href="index.html">Dhwani Pathak</a><nav><a href="index.html" aria-current=page>Work</a><a href="about.html">About</a></nav></header>
+<main>
+<div class="cards">
+<!-- One card per project. To add one, copy an <a class="card">...</a> block and change the link, artwork and text. -->
+<a class="card big" href="posts/clinvar/index.html">
+  <canvas data-art="helix" aria-hidden="true"></canvas>
+  <div><h1>What a variant classifier really learns</h1>
+  <p>I trained two models to sort 174,076 genetic variants into harmful and harmless. A 12-row lookup table gets most of the way there.</p>
+  <small>ClinVar, Python, 6 min read</small></div>
+</a>
+<a class="card coral" style="grid-column:1/-1" href="posts/pharma/index.html">
+  <canvas data-art="capsule" aria-hidden="true"></canvas>
+  <div><h2>Can Indian pharma double by 2030?</h2>
+  <p>The headline forecast needs growth of about 20% a year. Here is what five big companies managed.</p>
+  <small>Market data, 3 min read</small></div>
+</a>
+</div>
+</main>
+<footer><a href="https://github.com/dhwani-computationalbio">GitHub</a><a href="https://www.linkedin.com/in/dhwani-pathak-939160350">LinkedIn</a><a href="https://www.kaggle.com/twansss">Kaggle</a></footer>
+</div>
+<script src="assets/art.js"></script>
+</body>
+</html>
